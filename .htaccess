@@ -1,0 +1,37 @@
+# BEGIN Nature Voyage Security
+Options -Indexes
+
+# Never serve config, dumps, logs, version info or installer files
+<FilesMatch "(?i)(^\.|^(wp-config.*\.php|readme\.html|license\.txt|xmlrpc\.php|install\.php|wordfence-waf\.php)$|\.(sql|log|conf|bak|old|orig|swp|ini|htaccess|phar)(\.gz|\.zip)?$)">
+Require all denied
+</FilesMatch>
+
+# No scripts from folders the web server can write to
+<If "%{REQUEST_URI} =~ m#/wp-content/(uploads|cache|upgrade|litespeed|wflogs)/.*\.(ph(p[0-9]*|tml|t|ar|ps)|cgi|pl|py|sh)#i">
+Require all denied
+</If>
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+</IfModule>
+# END Nature Voyage Security
+
+# BEGIN Nature Voyage Lockdown
+# Run PHP as the restricted _www user. Remove this block (and DISALLOW_FILE_MODS in wp-config.php) to undo.
+<FilesMatch "\.php$">
+SetHandler "proxy:fcgi://127.0.0.1:9000"
+</FilesMatch>
+# END Nature Voyage Lockdown
+
+# BEGIN WordPress
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteBase /nature-voyage/
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /nature-voyage/index.php [L]
+</IfModule>
+# END WordPress
